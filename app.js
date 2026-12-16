@@ -1071,7 +1071,7 @@ ORDER BY total_sks DESC;`
       const res = executeSQL(sql);
       state.lastResult = res;
       els.kpiExecTime.textContent = `${res.elapsedMs} ms`;
-      els.kpiResultCount.textContent = `${res.rows.length} baris &bull; ${res.columns.length} kolom`;
+      els.kpiResultCount.textContent = `${res.rows.length} baris · ${res.columns.length} kolom`;
       els.statusText.textContent = `Berhasil mengembalikan ${res.rows.length} baris dalam ${res.elapsedMs} ms.`;
       renderResultTable(res);
       renderResultChart(res);
@@ -1163,47 +1163,47 @@ ORDER BY total_sks DESC;`
       <svg viewBox="0 0 880 260" width="100%" style="max-width: 880px; height: auto;" role="img" aria-label="Entity Relationship Diagram 3NF">
         <defs>
           <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#16587B" />
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#D99B06" />
           </marker>
         </defs>
         <!-- Lines -->
-        <line x1="250" y1="125" x2="330" y2="125" stroke="#16587B" stroke-width="2" marker-end="url(#arrow)" />
-        <text x="275" y="114" font-size="12" font-weight="700" fill="#12263A" font-family="monospace">1 : N</text>
-        <line x1="630" y1="125" x2="550" y2="125" stroke="#16587B" stroke-width="2" marker-end="url(#arrow)" />
-        <text x="572" y="114" font-size="12" font-weight="700" fill="#12263A" font-family="monospace">N : 1</text>
+        <line x1="250" y1="125" x2="330" y2="125" stroke="#D99B06" stroke-width="2" marker-end="url(#arrow)" />
+        <text x="275" y="114" font-size="12" font-weight="700" fill="#171717" font-family="monospace">1 : N</text>
+        <line x1="630" y1="125" x2="550" y2="125" stroke="#D99B06" stroke-width="2" marker-end="url(#arrow)" />
+        <text x="572" y="114" font-size="12" font-weight="700" fill="#171717" font-family="monospace">N : 1</text>
 
         <!-- Entity 1: mahasiswa -->
-        <rect x="20" y="25" width="230" height="205" rx="6" fill="#FFFFFF" stroke="#12263A" stroke-width="1.5" />
-        <rect x="20" y="25" width="230" height="34" rx="6" fill="#12263A" />
-        <text x="34" y="47" font-size="13" font-weight="700" fill="#FAF8F5" font-family="monospace">mahasiswa</text>
-        <text x="34" y="80" font-size="12" font-weight="700" fill="#16587B" font-family="monospace">PK  nim</text>
-        <text x="34" y="104" font-size="12" fill="#12263A" font-family="monospace">    nama</text>
-        <text x="34" y="128" font-size="12" fill="#12263A" font-family="monospace">    prodi</text>
-        <text x="34" y="152" font-size="12" fill="#12263A" font-family="monospace">    angkatan</text>
-        <text x="34" y="176" font-size="12" fill="#12263A" font-family="monospace">    kota_asal</text>
-        <text x="34" y="200" font-size="12" fill="#12263A" font-family="monospace">    ipk</text>
+        <rect x="20" y="25" width="230" height="205" rx="10" fill="#FFFFFF" stroke="#171717" stroke-width="1.5" />
+        <rect x="20" y="25" width="230" height="34" rx="10" fill="#171717" />
+        <text x="34" y="47" font-size="13" font-weight="700" fill="#F2B91D" font-family="monospace">mahasiswa</text>
+        <text x="34" y="80" font-size="12" font-weight="700" fill="#A67600" font-family="monospace">PK  nim</text>
+        <text x="34" y="104" font-size="12" fill="#171717" font-family="monospace">    nama</text>
+        <text x="34" y="128" font-size="12" fill="#171717" font-family="monospace">    prodi</text>
+        <text x="34" y="152" font-size="12" fill="#171717" font-family="monospace">    angkatan</text>
+        <text x="34" y="176" font-size="12" fill="#171717" font-family="monospace">    kota_asal</text>
+        <text x="34" y="200" font-size="12" fill="#171717" font-family="monospace">    ipk</text>
 
         <!-- Entity 2: krs_nilai -->
-        <rect x="330" y="25" width="220" height="205" rx="6" fill="#FFFFFF" stroke="#16587B" stroke-width="2" />
-        <rect x="330" y="25" width="220" height="34" rx="6" fill="#16587B" />
-        <text x="344" y="47" font-size="13" font-weight="700" fill="#FFFFFF" font-family="monospace">krs_nilai</text>
-        <text x="344" y="80" font-size="12" font-weight="700" fill="#12263A" font-family="monospace">PK  id_krs</text>
-        <text x="344" y="104" font-size="12" font-weight="700" fill="#16587B" font-family="monospace">FK  nim</text>
-        <text x="344" y="128" font-size="12" font-weight="700" fill="#16587B" font-family="monospace">FK  kode_mk</text>
-        <text x="344" y="152" font-size="12" fill="#12263A" font-family="monospace">    tahun_ajar</text>
-        <text x="344" y="176" font-size="12" fill="#12263A" font-family="monospace">    nilai_angka</text>
-        <text x="344" y="200" font-size="12" fill="#12263A" font-family="monospace">    nilai_huruf</text>
+        <rect x="330" y="25" width="220" height="205" rx="10" fill="#FFFFFF" stroke="#D99B06" stroke-width="2" />
+        <rect x="330" y="25" width="220" height="34" rx="10" fill="#F2B91D" />
+        <text x="344" y="47" font-size="13" font-weight="700" fill="#171717" font-family="monospace">krs_nilai</text>
+        <text x="344" y="80" font-size="12" font-weight="700" fill="#171717" font-family="monospace">PK  id_krs</text>
+        <text x="344" y="104" font-size="12" font-weight="700" fill="#A67600" font-family="monospace">FK  nim</text>
+        <text x="344" y="128" font-size="12" font-weight="700" fill="#A67600" font-family="monospace">FK  kode_mk</text>
+        <text x="344" y="152" font-size="12" fill="#171717" font-family="monospace">    tahun_ajar</text>
+        <text x="344" y="176" font-size="12" fill="#171717" font-family="monospace">    nilai_angka</text>
+        <text x="344" y="200" font-size="12" fill="#171717" font-family="monospace">    nilai_huruf</text>
 
         <!-- Entity 3: mata_kuliah -->
-        <rect x="630" y="25" width="230" height="205" rx="6" fill="#FFFFFF" stroke="#12263A" stroke-width="1.5" />
-        <rect x="630" y="25" width="230" height="34" rx="6" fill="#12263A" />
-        <text x="644" y="47" font-size="13" font-weight="700" fill="#FAF8F5" font-family="monospace">mata_kuliah</text>
-        <text x="644" y="80" font-size="12" font-weight="700" fill="#16587B" font-family="monospace">PK  kode_mk</text>
-        <text x="644" y="104" font-size="12" fill="#12263A" font-family="monospace">    nama_mk</text>
-        <text x="644" y="128" font-size="12" fill="#12263A" font-family="monospace">    sks</text>
-        <text x="644" y="152" font-size="12" fill="#12263A" font-family="monospace">    semester</text>
-        <text x="644" y="176" font-size="12" fill="#12263A" font-family="monospace">    dosen_pengampu</text>
-        <text x="644" y="200" font-size="12" fill="#12263A" font-family="monospace">    biaya_lab</text>
+        <rect x="630" y="25" width="230" height="205" rx="10" fill="#FFFFFF" stroke="#171717" stroke-width="1.5" />
+        <rect x="630" y="25" width="230" height="34" rx="10" fill="#171717" />
+        <text x="644" y="47" font-size="13" font-weight="700" fill="#F2B91D" font-family="monospace">mata_kuliah</text>
+        <text x="644" y="80" font-size="12" font-weight="700" fill="#A67600" font-family="monospace">PK  kode_mk</text>
+        <text x="644" y="104" font-size="12" fill="#171717" font-family="monospace">    nama_mk</text>
+        <text x="644" y="128" font-size="12" fill="#171717" font-family="monospace">    sks</text>
+        <text x="644" y="152" font-size="12" fill="#171717" font-family="monospace">    semester</text>
+        <text x="644" y="176" font-size="12" fill="#171717" font-family="monospace">    dosen_pengampu</text>
+        <text x="644" y="200" font-size="12" fill="#171717" font-family="monospace">    biaya_lab</text>
       </svg>
     `;
 
