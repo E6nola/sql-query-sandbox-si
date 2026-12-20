@@ -4,165 +4,298 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SQL Query Sandbox &amp; Relational Normalization Workbench</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161616'/%3E%3Cellipse cx='16' cy='10' rx='7.5' ry='2.8' fill='none' stroke='%23F2B91D' stroke-width='2'/%3E%3Cpath d='M8.5 10v11c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V10' fill='none' stroke='%23FAF9F5' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230A0A0A'/%3E%3Ccircle cx='11' cy='11' r='5' fill='%23F8D028'/%3E%3Cpath d='M7 22h18M7 26h12' stroke='%23FFFFFF' stroke-width='1.5'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=JetBrains+Mono:wght@400;500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <div class="editorial-frame">
-    <header class="masthead">
-      <div class="masthead-left">
-        <h1>SQL Query Sandbox <em>&amp; Normalization</em></h1>
-        <p class="subtitle">Workbench basis data relasional deterministik di browser — eksplorasi query, normalisasi 0NF–3NF, dan skema ERD.</p>
-      </div>
-      <nav class="main-tabs" role="tablist" aria-label="Workspace Mode">
-        <button type="button" class="tab-btn active" data-tab="sql-editor" role="tab" aria-selected="true" id="tab-btn-sql">
-          Query Sandbox
-        </button>
-        <button type="button" class="tab-btn" data-tab="normalization" role="tab" aria-selected="false" id="tab-btn-norm">
-          1NF &rarr; 3NF
-        </button>
-        <button type="button" class="tab-btn" data-tab="erd" role="tab" aria-selected="false" id="tab-btn-erd">
-          Schema &amp; ERD
-        </button>
-      </nav>
-    </header>
+<body id="top">
+  <a href="#main-broadsheet" class="skip-link">Langsung ke area kerja utama</a>
 
-    <section class="telemetry-bar" aria-label="Ringkasan Basis Data">
-      <div class="telemetry-cell">
-        <span class="tel-label">Relasi Aktif</span>
-        <strong class="tel-val" id="kpi-tables">3 Tabel</strong>
-        <span class="tel-meta">mahasiswa &middot; mata_kuliah &middot; krs_nilai</span>
+  <header class="sn-masthead" data-surface="light">
+    <div class="sn-brand-row">
+      <div class="sn-brand-group">
+        <a href="#top" class="sn-wordmark" aria-label="SQL Sandbox Beranda">
+          SQL SANDB<span class="sn-solar-o" aria-hidden="true"></span>X
+        </a>
+        <span class="sn-edition-stamp">RELATIONAL 3NF WORKBENCH</span>
       </div>
-      <div class="telemetry-cell">
-        <span class="tel-label">Total Record</span>
-        <strong class="tel-val" id="kpi-rows">36 Baris</strong>
-        <span class="tel-meta">Dataset akademik terstruktur</span>
-      </div>
-      <div class="telemetry-cell">
-        <span class="tel-label">Eksekusi Terakhir</span>
-        <strong class="tel-val tel-val--amber" id="kpi-exec-time">0.0 ms</strong>
-        <span class="tel-meta" id="kpi-result-count">Siap menjalankan query</span>
-      </div>
-      <div class="telemetry-cell">
-        <span class="tel-label">Integritas Skema</span>
-        <strong class="tel-val">3NF Verified</strong>
-        <span class="tel-meta">Bebas anomali insert / update / delete</span>
-      </div>
-    </section>
 
-    <main>
+      <a href="#sql-console-rail" class="sn-mobile-jump">
+        <span>Konsol SQL</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" />
+        </svg>
+      </a>
+    </div>
+
+    <nav class="sn-disc-nav" role="tablist" aria-label="Mode Workspace dan Tahap Normalisasi">
+      <button type="button" class="sn-disc-btn is-active" data-view="sql" role="tab" aria-selected="true" aria-controls="panel-sql-editor" id="tab-btn-sql">
+        SQL
+      </button>
+      <button type="button" class="sn-disc-btn" data-view="1nf" role="tab" aria-selected="false" aria-controls="panel-normalization" id="tab-btn-1nf">
+        1NF
+      </button>
+      <button type="button" class="sn-disc-btn" data-view="2nf" role="tab" aria-selected="false" aria-controls="panel-normalization" id="tab-btn-2nf">
+        2NF
+      </button>
+      <button type="button" class="sn-disc-btn" data-view="3nf" role="tab" aria-selected="false" aria-controls="panel-normalization" id="tab-btn-3nf">
+        3NF
+      </button>
+      <button type="button" class="sn-disc-btn" data-view="erd" role="tab" aria-selected="false" aria-controls="panel-erd" id="tab-btn-erd">
+        ERD
+      </button>
+    </nav>
+  </header>
+
+  <div class="sn-phi-shell">
+    <main id="main-broadsheet" class="sn-broadsheet" data-surface="light">
+      <section class="sn-hero-header" aria-label="Judul Workbench">
+        <h1>SQL Query Sandbox <em>&amp; Normalisasi</em></h1>
+        <p class="sn-lead">Workbench basis data relasional deterministik di browser: eksplorasi kueri SELECT, transisi 0NF hingga 3NF, dan arsitektur ERD akademik.</p>
+      </section>
+
+      <section class="sn-broadsheet-stats" aria-label="Ringkasan Skema dan Eksekusi">
+        <div class="sn-hero-stat">
+          <div class="sn-hero-stat-body">
+            <span class="sn-stat-label">Baris Dikembalikan</span>
+            <div class="sn-monumental-row">
+              <strong class="sn-monumental-num" id="kpi-hero-rows">10</strong>
+              <span class="sn-monumental-unit" id="kpi-hero-unit">BARIS</span>
+            </div>
+            <span class="sn-hero-stat-sub" id="kpi-hero-timing">0.00 ms · 7 kolom aktif</span>
+          </div>
+          <div class="sn-edge-tag" id="kpi-edge-tag" aria-live="polite">
+            <span class="sn-vertical-rl" id="kpi-edge-label">QUERY OK</span>
+          </div>
+        </div>
+
+        <div class="sn-open-metric">
+          <span class="sn-stat-label">Relasi Aktif</span>
+          <strong class="sn-open-val" id="kpi-tables">3 Tabel</strong>
+          <span class="sn-open-meta" id="kpi-rows">36 record terstruktur</span>
+        </div>
+
+        <div class="sn-open-metric">
+          <span class="sn-stat-label">Kunci Asing</span>
+          <strong class="sn-open-val" id="kpi-fks">2 FK</strong>
+          <span class="sn-open-meta">krs_nilai ke master</span>
+        </div>
+
+        <div class="sn-open-metric">
+          <span class="sn-stat-label">Bentuk Normal</span>
+          <strong class="sn-open-val" id="kpi-norm-stage">3NF Valid</strong>
+          <span class="sn-open-meta">Bebas anomali relasional</span>
+        </div>
+      </section>
+
+      <section class="sn-composition-block" aria-label="Proporsi Record per Relasi">
+        <div class="sn-composition-head">
+          <span class="sn-composition-label">Distribusi Record Dataset 3NF</span>
+          <span class="sn-composition-note">Klik segmen untuk pratinjau tabel di editor SQL</span>
+        </div>
+        <div class="sn-tape" id="dataset-tape" role="group" aria-label="Pratinjau cepat tabel"></div>
+      </section>
+
+      <!-- Panel 1: SQL Query Result Ledger & Schema Explorer -->
       <section id="panel-sql-editor" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-sql">
-        <div class="workbench-grid">
-          <aside class="schema-sidebar" aria-label="Schema Explorer">
-            <div class="panel-header">
-              <h2>Schema Explorer</h2>
-              <span class="badge-soft">Klik sisip</span>
-            </div>
-            <div id="schema-cards" class="schema-cards"></div>
-          </aside>
-
-          <div class="editor-column">
-            <div class="console-card">
-              <div class="console-head">
-                <div>
-                  <h2>Interactive SQL Console</h2>
-                  <p class="console-sub">Pilih preset analisis SI atau tulis pernyataan SELECT Anda sendiri.</p>
-                </div>
-                <div class="btn-group">
-                  <button type="button" id="btn-format-sql" class="btn btn-dark-ghost btn-sm">Rapikan SQL</button>
-                  <button type="button" id="btn-clear-sql" class="btn btn-dark-ghost btn-sm">Reset</button>
-                </div>
-              </div>
-
-              <div id="preset-chips" class="preset-chips"></div>
-
-              <div class="sql-input-wrap">
-                <label for="sql-textarea" class="sr-only">Editor SQL</label>
-                <textarea id="sql-textarea" spellcheck="false" rows="7" placeholder="SELECT m.nim, m.nama, mk.nama_mk, k.nilai_huruf FROM mahasiswa m INNER JOIN krs_nilai k ON m.nim = k.nim INNER JOIN mata_kuliah mk ON k.kode_mk = mk.kode_mk ORDER BY k.nilai_angka DESC LIMIT 10;"></textarea>
-                <div class="editor-toolbar">
-                  <span class="syntax-hint">Mendukung <code>SELECT</code> <code>JOIN</code> <code>WHERE</code> <code>GROUP BY</code> <code>ORDER BY</code> <code>LIMIT</code></span>
-                  <button type="button" id="btn-run-sql" class="btn btn-amber">
-                    Jalankan Query (Ctrl+Enter)
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="card results-card">
-              <div class="card-header">
-                <div>
-                  <h2>Hasil Eksekusi Query</h2>
-                  <p id="query-status-text" class="muted-text">Menampilkan hasil query aktif.</p>
-                </div>
-                <div class="btn-group">
-                  <button type="button" id="btn-toggle-chart" class="btn btn-soft btn-sm">Grafik Agregasi</button>
-                  <button type="button" id="btn-export-csv" class="btn btn-soft btn-sm">Export CSV</button>
-                </div>
-              </div>
-
-              <div id="sql-error-banner" class="error-banner hidden" role="alert"></div>
-
-              <div id="result-chart-wrap" class="chart-box hidden">
-                <div class="chart-header">
-                  <strong id="chart-title">Visualisasi Agregasi</strong>
-                  <span class="muted-text" id="chart-subtitle"></span>
-                </div>
-                <div id="result-svg-chart" class="svg-chart-container"></div>
-              </div>
-
-              <div class="table-scroll">
-                <table id="result-table" class="data-table">
-                  <thead id="result-thead"></thead>
-                  <tbody id="result-tbody"></tbody>
-                </table>
-              </div>
-            </div>
+        <div class="sn-section-head">
+          <div>
+            <h2>Hasil Eksekusi Kueri</h2>
+            <p id="query-status-text" class="sn-section-sub">Menampilkan hasil kueri aktif pada dataset akademik 3NF.</p>
+          </div>
+          <div class="sn-action-row">
+            <button type="button" id="btn-toggle-chart" class="sn-btn" aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M1.5 12.5h11M3 10V6M7 10V2.5M11 10V4.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" />
+              </svg>
+              <span>Grafik Agregasi</span>
+            </button>
+            <button type="button" id="btn-export-csv" class="sn-btn">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M7 2v7.5M4 6.5L7 9.5l3-3M2 12h10" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" />
+              </svg>
+              <span>Export CSV</span>
+            </button>
           </div>
         </div>
-      </section>
 
-      <section id="panel-normalization" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-norm">
-        <div class="card">
-          <div class="card-header">
+        <div id="sql-error-banner" class="sn-error-banner hidden" role="alert" tabindex="-1"></div>
+
+        <figure id="result-chart-wrap" class="sn-chart-panel hidden">
+          <div class="sn-chart-head">
+            <strong id="chart-title" class="sn-chart-title">Visualisasi Agregasi</strong>
+            <span id="chart-subtitle" class="sn-chart-sub"></span>
+          </div>
+          <div id="result-svg-chart" class="sn-svg-chart"></div>
+          <figcaption class="sr-only" id="chart-caption">Grafik distribusi numerik hasil kueri SQL; data lengkap tersedia pada tabel ledger di bawahnya.</figcaption>
+        </figure>
+
+        <div class="table-scroll" tabindex="0" aria-label="Tabel hasil kueri SQL">
+          <table id="result-table" class="sn-ledger">
+            <thead id="result-thead"></thead>
+            <tbody id="result-tbody"></tbody>
+          </table>
+        </div>
+
+        <div id="result-empty-state" class="sn-empty-state hidden">
+          <div class="sn-empty-lead">
+            <span class="sn-empty-ring" aria-hidden="true"></span>
             <div>
-              <h2>Walkthrough Normalisasi Relasional (0NF &rarr; 3NF)</h2>
-              <p class="muted-text">Transformasi tabel KRS flat-file yang rentan anomali menjadi struktur relasional 3NF.</p>
+              <p class="sn-empty-title">Tidak ada baris yang cocok</p>
+              <p class="sn-empty-copy">Periksa syarat klausa WHERE atau muat ulang kueri preset untuk melihat record relasional.</p>
             </div>
           </div>
-
-          <div class="norm-stepper" role="tablist" aria-label="Tahap Normalisasi">
-            <button type="button" class="step-pill active" data-stage="0nf">0NF: Unnormalized</button>
-            <button type="button" class="step-pill" data-stage="1nf">1NF: Atomic &amp; PK</button>
-            <button type="button" class="step-pill" data-stage="2nf">2NF: No Partial Dep.</button>
-            <button type="button" class="step-pill" data-stage="3nf">3NF: No Transitive Dep.</button>
-          </div>
-
-          <div id="norm-stage-content" class="norm-content"></div>
+          <button type="button" id="btn-restore-preset" class="sn-btn sn-btn--solar">Muat Preset Utama</button>
         </div>
+
+        <section class="sn-schema-section" aria-label="Penjelajah Skema Relasional">
+          <div class="sn-section-head">
+            <div>
+              <h2>Indeks Skema Relasional</h2>
+              <p class="sn-section-sub">Klik judul tabel untuk menjalankan pratinjau, atau klik nama kolom untuk menyisipkan pengenal ke konsol SQL.</p>
+            </div>
+          </div>
+          <div id="schema-cards" class="sn-schema-grid"></div>
+        </section>
       </section>
 
+      <!-- Panel 2: 0NF -> 1NF -> 2NF -> 3NF Normalization Workbench -->
+      <section id="panel-normalization" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-1nf">
+        <div class="sn-section-head">
+          <div>
+            <h2>Normalisasi Relasional 0NF hingga 3NF</h2>
+            <p class="sn-section-sub">Dekomposisi tabel KRS flat-file yang rentan anomali menjadi tiga relasi bersih dalam bentuk normal ketiga.</p>
+          </div>
+          <div class="sn-action-row">
+            <button type="button" id="btn-test-3nf-sql" class="sn-btn sn-btn--solar">Uji Join 3NF di SQL</button>
+          </div>
+        </div>
+
+        <div class="sn-stage-bar" role="tablist" aria-label="Tahap Normalisasi">
+          <button type="button" class="sn-stage-btn" data-stage="0nf" role="tab" aria-selected="false">
+            <span class="sn-stage-dot" aria-hidden="true"></span>
+            <span>0NF: Flat File</span>
+          </button>
+          <button type="button" class="sn-stage-btn is-active" data-stage="1nf" role="tab" aria-selected="true">
+            <span class="sn-stage-dot" aria-hidden="true"></span>
+            <span>1NF: Atomik &amp; PK</span>
+          </button>
+          <button type="button" class="sn-stage-btn" data-stage="2nf" role="tab" aria-selected="false">
+            <span class="sn-stage-dot" aria-hidden="true"></span>
+            <span>2NF: Tanpa Partial</span>
+          </button>
+          <button type="button" class="sn-stage-btn" data-stage="3nf" role="tab" aria-selected="false">
+            <span class="sn-stage-dot" aria-hidden="true"></span>
+            <span>3NF: Tanpa Transitive</span>
+          </button>
+        </div>
+
+        <div id="norm-stage-content" class="sn-norm-content"></div>
+      </section>
+
+      <!-- Panel 3: Architectural ERD & Data Dictionary -->
       <section id="panel-erd" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-erd">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2>Entity-Relationship Diagram &amp; Data Dictionary</h2>
-              <p class="muted-text">Relasi antar entitas <code>mahasiswa</code>, <code>krs_nilai</code>, dan <code>mata_kuliah</code> dalam bentuk normal ketiga (3NF).</p>
-            </div>
+        <div class="sn-section-head">
+          <div>
+            <h2>Diagram Entitas Relasi &amp; Kamus Data</h2>
+            <p class="sn-section-sub">Relasi antar entitas <code>mahasiswa</code>, <code>krs_nilai</code>, dan <code>mata_kuliah</code> dengan notasi crow's-foot 3NF.</p>
           </div>
-          <div class="erd-svg-wrap" id="erd-diagram"></div>
-          <div id="data-dictionary-grid" class="dict-grid"></div>
         </div>
+
+        <div class="sn-erd-canvas">
+          <div id="erd-diagram"></div>
+          <div class="sn-erd-legend">
+            <div class="sn-erd-legend-items">
+              <span><span class="sn-key-badge sn-key-pk">PK</span> Kunci Utama</span>
+              <span><span class="sn-key-badge sn-key-fk">FK</span> Kunci Asing</span>
+              <span>1 : N / N : 1 Kardinalitas Relasi</span>
+            </div>
+            <span>Klik tombol pratinjau pada tabel untuk membuka data di konsol SQL</span>
+          </div>
+        </div>
+
+        <div id="data-dictionary-grid" class="sn-dict-list"></div>
       </section>
     </main>
 
-    <footer class="site-footer">
-      <span>SQL Query Sandbox &amp; Normalization Workbench</span>
-      <span>Muhammad Sultan Hafidz Herawan</span>
-    </footer>
+    <!-- Right 38.2% Obsidian SQL Console Rail -->
+    <aside id="sql-console-rail" class="sn-console-rail" data-surface="noir" aria-label="Konsol Editor SQL">
+      <div class="sn-console-sticky">
+        <div class="sn-console-body">
+          <div class="sn-console-head">
+            <div>
+              <h2>Konsol SQL</h2>
+              <p class="sn-console-sub">Pilih kueri preset analisis SI atau tulis pernyataan SELECT langsung.</p>
+            </div>
+            <div class="sn-noir-actions">
+              <button type="button" id="btn-format-sql" class="sn-noir-btn">Rapikan</button>
+              <button type="button" id="btn-clear-sql" class="sn-noir-btn">Reset</button>
+            </div>
+          </div>
+
+          <div class="sn-preset-block">
+            <span class="sn-noir-label">Preset Analisis SI</span>
+            <div id="preset-chips" class="sn-preset-list"></div>
+          </div>
+
+          <div class="sn-editor-field">
+            <div class="sn-editor-label-row">
+              <label for="sql-textarea" class="sn-noir-label">Editor Kueri SQL</label>
+              <span class="sn-shortcut-note">Ctrl + Enter</span>
+            </div>
+            <textarea
+              id="sql-textarea"
+              spellcheck="false"
+              rows="8"
+              placeholder="SELECT m.nim, m.nama, mk.nama_mk, k.nilai_huruf FROM mahasiswa m INNER JOIN krs_nilai k ON m.nim = k.nim INNER JOIN mata_kuliah mk ON k.kode_mk = mk.kode_mk ORDER BY k.nilai_angka DESC LIMIT 10;"
+            ></textarea>
+            <div class="sn-clause-strip" aria-label="Klausa SQL yang didukung">
+              <span>SELECT</span>
+              <span>INNER/LEFT JOIN</span>
+              <span>WHERE</span>
+              <span>GROUP BY</span>
+              <span>ORDER BY</span>
+              <span>LIMIT</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sn-triband-footer">
+          <div class="sn-telemetry-slab" aria-live="polite">
+            <div class="sn-slab-row">
+              <span class="sn-slab-key">Status Eksekusi</span>
+              <span class="sn-slab-val" id="slab-status">
+                <span class="sn-live-dot" id="slab-dot" aria-hidden="true"></span>
+                <span id="slab-status-text">NOMINAL</span>
+              </span>
+            </div>
+            <div class="sn-slab-row">
+              <span class="sn-slab-key">Waktu Proses</span>
+              <span class="sn-slab-val" id="kpi-exec-time">0.00 ms</span>
+            </div>
+            <div class="sn-slab-row sn-slab-row--total">
+              <span class="sn-slab-key">Hasil Kueri</span>
+              <span class="sn-slab-val" id="kpi-result-count">0 baris / 0 kolom</span>
+            </div>
+          </div>
+
+          <button type="button" id="btn-run-sql" class="sn-execute-cta">
+            <span>EXECUTE QUERY</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
   </div>
+
+  <footer class="sn-footer" data-surface="light">
+    <span>SQL Query Sandbox &amp; Relational Normalization Workbench</span>
+    <span>Muhammad Sultan Hafidz Herawan · S1 Sistem Informasi · Fakultas Teknologi Cerdas (FTC) · UDINUS</span>
+  </footer>
 
   <script src="app.js"></script>
 </body>
