@@ -1,8 +1,8 @@
-/* SQL Query Sandbox & 1NF->3NF Relational Normalization Workbench */
+/* SQL Query Sandbox & 1NF-3NF Relational Normalization Workbench */
 (function () {
   "use strict";
 
-  // 1. Preloaded 3NF Relational Dataset (University & Retail-Canteen Case Study)
+  // 1. Preloaded 3NF Relational Dataset (Academic Information System Case Study)
   const DB = {
     mahasiswa: {
       label: "mahasiswa",
@@ -59,7 +59,7 @@
         { name: "nim", type: "VARCHAR(12)", key: "FK", desc: "Referensi mahasiswa.nim" },
         { name: "kode_mk", type: "VARCHAR(10)", key: "FK", desc: "Referensi mata_kuliah.kode_mk" },
         { name: "tahun_ajar", type: "VARCHAR(10)", key: "", desc: "Periode akademik" },
-        { name: "nilai_angka", type: "INT", key: "", desc: "Skor numerik 0–100" },
+        { name: "nilai_angka", type: "INT", key: "", desc: "Skor numerik 0 hingga 100" },
         { name: "nilai_huruf", type: "CHAR(2)", key: "", desc: "Mutu huruf (A/AB/B/BC/C)" }
       ],
       rows: [
@@ -101,7 +101,7 @@ LIMIT 10;`
     },
     {
       id: "agg-prodi",
-      label: "Rata-rata IPK per Prodi (GROUP BY)",
+      label: "Rata-rata IPK per Prodi",
       sql: `SELECT prodi, COUNT(*) AS jumlah_mhs, AVG(ipk) AS rata_ipk, MAX(ipk) AS ipk_tertinggi
 FROM mahasiswa
 GROUP BY prodi
@@ -109,7 +109,7 @@ ORDER BY rata_ipk DESC;`
     },
     {
       id: "agg-mk",
-      label: "Performa & Biaya Lab per Mata Kuliah",
+      label: "Performa & Biaya Lab MK",
       sql: `SELECT mk.kode_mk, mk.nama_mk, COUNT(k.id_krs) AS peserta, AVG(k.nilai_angka) AS rata_nilai, SUM(mk.biaya_lab) AS total_biaya_lab
 FROM mata_kuliah mk
 LEFT JOIN krs_nilai k ON mk.kode_mk = k.kode_mk
@@ -126,7 +126,7 @@ ORDER BY ipk DESC;`
     },
     {
       id: "left-join-check",
-      label: "Mahasiswa + Total SKS Diambil",
+      label: "Total SKS Mahasiswa",
       sql: `SELECT m.nim, m.nama, COUNT(k.id_krs) AS jumlah_mk, SUM(mk.sks) AS total_sks, AVG(k.nilai_angka) AS rata_skor
 FROM mahasiswa m
 LEFT JOIN krs_nilai k ON m.nim = k.nim
@@ -196,7 +196,7 @@ ORDER BY total_sks DESC;`
         tokens.push({ type: "IDENT", value: ident });
         continue;
       }
-      throw new Error(`Karakter tidak dikenali di sekitar '${ch}'`);
+      throw new Error(`Karakter tidak dikenali di sekitar '${ch}'.`);
     }
     return tokens;
   }
@@ -226,7 +226,7 @@ ORDER BY total_sks DESC;`
   function parseSelect(tokens) {
     let pos = 0;
     if (!isKw(tokens[pos], "SELECT")) {
-      throw new Error("Query harus diawali dengan klausa SELECT.");
+      throw new Error("Kueri harus diawali dengan klausa SELECT.");
     }
     pos++;
 
@@ -251,7 +251,7 @@ ORDER BY total_sks DESC;`
     if (pos >= tokens.length || !isKw(tokens[pos], "FROM")) {
       throw new Error("Klausa FROM wajib disertakan.");
     }
-    pos++; // skip FROM
+    pos++;
 
     if (pos >= tokens.length || tokens[pos].type !== "IDENT") {
       throw new Error("Nama tabel setelah FROM tidak valid.");
@@ -270,7 +270,6 @@ ORDER BY total_sks DESC;`
       baseAlias = tokens[pos++].value.toLowerCase();
     }
 
-    // Parse JOINs
     const joins = [];
     while (
       pos < tokens.length &&
@@ -284,7 +283,7 @@ ORDER BY total_sks DESC;`
       } else if (isKw(tokens[pos], "INNER")) {
         pos++;
       }
-      if (!isKw(tokens[pos], "JOIN")) throw new Error("Expected JOIN keyword.");
+      if (!isKw(tokens[pos], "JOIN")) throw new Error("Kata kunci JOIN diperlukan.");
       pos++;
       if (pos >= tokens.length || tokens[pos].type !== "IDENT") {
         throw new Error("Nama tabel JOIN tidak valid.");
@@ -306,7 +305,6 @@ ORDER BY total_sks DESC;`
       joins.push({ joinType, table: joinTable, alias: joinAlias, leftCol, rightCol });
     }
 
-    // Parse WHERE
     let whereTokens = null;
     if (pos < tokens.length && isKw(tokens[pos], "WHERE")) {
       pos++;
@@ -323,11 +321,10 @@ ORDER BY total_sks DESC;`
       if (whereTokens.length === 0) throw new Error("Kondisi WHERE tidak boleh kosong.");
     }
 
-    // Parse GROUP BY
     let groupByCols = [];
     if (pos < tokens.length && isKw(tokens[pos], "GROUP")) {
       pos++;
-      if (!isKw(tokens[pos], "BY")) throw new Error("Expected BY after GROUP.");
+      if (!isKw(tokens[pos], "BY")) throw new Error("Kata kunci BY diperlukan setelah GROUP.");
       pos++;
       const gbTokens = [];
       while (pos < tokens.length && !isKw(tokens[pos], "ORDER") && !isKw(tokens[pos], "LIMIT")) {
@@ -341,11 +338,10 @@ ORDER BY total_sks DESC;`
       });
     }
 
-    // Parse ORDER BY
     let orderBy = [];
     if (pos < tokens.length && isKw(tokens[pos], "ORDER")) {
       pos++;
-      if (!isKw(tokens[pos], "BY")) throw new Error("Expected BY after ORDER.");
+      if (!isKw(tokens[pos], "BY")) throw new Error("Kata kunci BY diperlukan setelah ORDER.");
       pos++;
       const obTokens = [];
       while (pos < tokens.length && !isKw(tokens[pos], "LIMIT")) {
@@ -365,7 +361,6 @@ ORDER BY total_sks DESC;`
       });
     }
 
-    // Parse LIMIT
     let limit = null;
     if (pos < tokens.length && isKw(tokens[pos], "LIMIT")) {
       pos++;
@@ -376,10 +371,9 @@ ORDER BY total_sks DESC;`
     }
 
     if (pos < tokens.length) {
-      throw new Error(`Token tidak terduga: '${tokens[pos].value}'`);
+      throw new Error(`Token tidak terduga: '${tokens[pos].value}'.`);
     }
 
-    // Parse Select items
     const selectItems = splitByTopLevelComma(selectTokens).map((part) => {
       if (part.length === 1 && part[0].value === "*") {
         return { kind: "STAR", alias: "*" };
@@ -390,15 +384,11 @@ ORDER BY total_sks DESC;`
       if (len >= 3 && isKw(part[len - 2], "AS") && part[len - 1].type === "IDENT") {
         alias = part[len - 1].value;
         exprTokens = part.slice(0, len - 2);
-      } else if (len >= 2 && part[len - 1].type === "IDENT" && part[len - 2].value !== "(" && part[len - 2].value !== ")") {
-        // Check implicit alias only when previous token is ')'
-        if (part[len - 2].value === ")") {
-          alias = part[len - 1].value;
-          exprTokens = part.slice(0, len - 1);
-        }
+      } else if (len >= 2 && part[len - 1].type === "IDENT" && part[len - 2].value === ")") {
+        alias = part[len - 1].value;
+        exprTokens = part.slice(0, len - 1);
       }
 
-      // Check aggregate: FUNC ( arg )
       if (
         exprTokens.length === 4 &&
         exprTokens[0].type === "IDENT" &&
@@ -444,7 +434,6 @@ ORDER BY total_sks DESC;`
       }
       if (matches.length === 1) return matches[0];
       if (matches.length > 1) {
-        // Prefer non-null match across joined keys
         const nonNull = matches.find((v) => v !== null && v !== undefined);
         return nonNull !== undefined ? nonNull : null;
       }
@@ -513,7 +502,6 @@ ORDER BY total_sks DESC;`
         throw new Error(`Kolom '${leftTok.value}' tidak ditemukan di tabel.`);
       }
 
-      // IS NULL / IS NOT NULL
       if (isKw(tokens[idx], "IS")) {
         idx++;
         let negate = false;
@@ -521,7 +509,7 @@ ORDER BY total_sks DESC;`
           negate = true;
           idx++;
         }
-        if (!isKw(tokens[idx], "NULL")) throw new Error("Expected NULL after IS.");
+        if (!isKw(tokens[idx], "NULL")) throw new Error("Kata kunci NULL diperlukan setelah IS.");
         idx++;
         const isNull = leftVal === null || leftVal === undefined;
         return negate ? !isNull : isNull;
@@ -531,7 +519,7 @@ ORDER BY total_sks DESC;`
       if (!opTok) throw new Error(`Operator perbandingan hilang setelah '${leftTok.value}'.`);
       const op = isKw(opTok, "LIKE") ? "LIKE" : opTok.value;
       if (!["=", "!=", "<>", ">", "<", ">=", "<=", "LIKE"].includes(op)) {
-        throw new Error(`Operator tidak didukung pada WHERE: '${opTok.value}'`);
+        throw new Error(`Operator tidak didukung pada WHERE: '${opTok.value}'.`);
       }
 
       const rightTok = tokens[idx++];
@@ -557,7 +545,7 @@ ORDER BY total_sks DESC;`
 
     const res = parseOr();
     if (idx < tokens.length) {
-      throw new Error(`Ekspresi WHERE tidak valid di sekitar '${tokens[idx].value}'`);
+      throw new Error(`Ekspresi WHERE tidak valid di sekitar '${tokens[idx].value}'.`);
     }
     return res;
   }
@@ -593,13 +581,11 @@ ORDER BY total_sks DESC;`
       throw new Error(`Tabel '${ast.baseTable}' tidak ditemukan. Tabel tersedia: mahasiswa, mata_kuliah, krs_nilai.`);
     }
 
-    // Build initial rows
     let workingRows = DB[ast.baseTable].rows.map((raw) => ({
       tables: [{ alias: ast.baseAlias, table: ast.baseTable }],
       qualified: makeQualifiedRow(ast.baseAlias, ast.baseTable, raw)
     }));
 
-    // Execute JOINs
     for (const j of ast.joins) {
       if (!DB[j.table]) {
         throw new Error(`Tabel JOIN '${j.table}' tidak ditemukan.`);
@@ -635,7 +621,6 @@ ORDER BY total_sks DESC;`
       workingRows = nextRows;
     }
 
-    // WHERE filter
     if (ast.whereTokens) {
       workingRows = workingRows.filter((r) => evaluateWhere(ast.whereTokens, r));
     }
@@ -645,7 +630,6 @@ ORDER BY total_sks DESC;`
     let columns = [];
 
     if (hasAgg || ast.groupByCols.length > 0) {
-      // Grouping
       const groups = new Map();
       if (ast.groupByCols.length === 0) {
         groups.set("__all__", workingRows);
@@ -667,7 +651,7 @@ ORDER BY total_sks DESC;`
         .map((it) => it.alias);
 
       if (ast.selectItems.some((it) => it.kind === "STAR")) {
-        throw new Error("SELECT * tidak dapat digabung dengan GROUP BY / fungsi agregasi.");
+        throw new Error("SELECT * tidak dapat digabung dengan GROUP BY atau fungsi agregasi.");
       }
 
       for (const groupRows of groups.values()) {
@@ -685,7 +669,6 @@ ORDER BY total_sks DESC;`
         projectedRows.push(out);
       }
     } else {
-      // Flat projection
       if (ast.selectItems.length === 1 && ast.selectItems[0].kind === "STAR") {
         const seen = new Set();
         const activeTables = [
@@ -721,7 +704,6 @@ ORDER BY total_sks DESC;`
       }
     }
 
-    // ORDER BY
     if (ast.orderBy.length > 0) {
       projectedRows.sort((a, b) => {
         for (const ob of ast.orderBy) {
@@ -743,7 +725,6 @@ ORDER BY total_sks DESC;`
       });
     }
 
-    // LIMIT
     if (ast.limit !== null) {
       projectedRows = projectedRows.slice(0, ast.limit);
     }
@@ -755,17 +736,19 @@ ORDER BY total_sks DESC;`
   // 3. Normalization Walkthrough Data (0NF -> 1NF -> 2NF -> 3NF)
   const NORM_STAGES = {
     "0nf": {
-      title: "0NF — Unnormalized Form (Flat Spreadsheet KRS)",
-      bannerClass: "is-warn",
+      title: "0NF: Unnormalized Form (Flat Spreadsheet KRS)",
+      statusLabel: "Anomali Aktif",
+      isValid: false,
+      edgeTag: "0NF FLAT",
       summary: "Satu tabel besar menyimpan seluruh data mahasiswa, daftar mata kuliah berulang (repeating groups), nama dosen, dan nilai dalam satu sel gabungan.",
       dependencies: [
         "Tidak ada Primary Key tunggal yang atomik.",
-        "Kolom kode_mk & nilai berisi daftar nilai dipisah koma (non-atomic).",
-        "Data dosen & biaya lab terduplikasi pada setiap baris mahasiswa."
+        "Kolom kode_mk dan nilai berisi daftar nilai dipisah koma (non-atomic).",
+        "Data dosen dan biaya lab terduplikasi pada setiap baris mahasiswa."
       ],
       anomalies: [
         "Insert Anomaly: Mata kuliah baru tidak dapat didaftarkan sebelum ada mahasiswa yang mengambilnya.",
-        "Update Anomaly: Perubahan nama dosen mengharuskan update puluhan baris sekaligus.",
+        "Update Anomaly: Perubahan nama dosen mengharuskan pembaruan puluhan baris sekaligus.",
         "Delete Anomaly: Menghapus data mahasiswa terakhir otomatis menghapus informasi mata kuliah."
       ],
       tables: [
@@ -782,16 +765,18 @@ ORDER BY total_sks DESC;`
       ]
     },
     "1nf": {
-      title: "1NF — First Normal Form (Atomic Values & Composite Key)",
-      bannerClass: "is-warn",
-      summary: "Setiap sel hanya menyimpan tepat 1 nilai atomik (repeating groups dipecah menjadi baris terpisah) dan ditentukan Composite Primary Key (nim, kode_mk).",
+      title: "1NF: First Normal Form (Nilai Atomik & Composite Key)",
+      statusLabel: "Partial Dep. Tersisa",
+      isValid: false,
+      edgeTag: "1NF ATOMIK",
+      summary: "Setiap sel hanya menyimpan tepat 1 nilai atomik (repeating groups dipecah menjadi baris terpisah) dengan Composite Primary Key (nim, kode_mk).",
       dependencies: [
-        "PK Gabungan: (nim, kode_mk) -> seluruh atribut lain.",
-        "Partial Dependency masih ada: nama & prodi hanya bergantung pada nim.",
-        "Partial Dependency masih ada: nama_mk, sks, dosen hanya bergantung pada kode_mk."
+        "PK Gabungan: (nim, kode_mk) menentukan seluruh atribut lain.",
+        "Partial Dependency tersisa: nama dan prodi hanya bergantung pada nim.",
+        "Partial Dependency tersisa: nama_mk, sks, dan dosen hanya bergantung pada kode_mk."
       ],
       anomalies: [
-        "Redundansi Tinggi: Nama mahasiswa & IPK tetap diulang di setiap MK yang diambil.",
+        "Redundansi Tinggi: Nama mahasiswa dan IPK tetap diulang di setiap MK yang diambil.",
         "Update Anomaly: Jika Raka pindah kota atau IPK berubah, seluruh baris KRS miliknya harus diubah."
       ],
       tables: [
@@ -800,25 +785,27 @@ ORDER BY total_sks DESC;`
           badge: "PK: (nim, kode_mk)",
           headers: ["nim [PK]", "kode_mk [PK]", "nama", "prodi_ketua", "nama_mk", "sks", "nilai_angka"],
           rows: [
-            ["A12.2023.07001", "SI201", "Raka Pratama", "SI - Dr. Aris", "Sistem Basis Data", "4", "92"],
-            ["A12.2023.07001", "SI204", "Raka Pratama", "SI - Dr. Aris", "Analisis Proses Bisnis", "3", "86"],
-            ["A12.2023.07002", "SI201", "Nadia Kusuma", "SI - Dr. Aris", "Sistem Basis Data", "4", "95"],
-            ["A12.2023.07003", "TI202", "Dimas Wijaya", "TI - Dr. Budi", "Algoritma & Struktur Data", "4", "88"]
+            ["A12.2023.07001", "SI201", "Raka Pratama", "SI / Dr. Aris", "Sistem Basis Data", "4", "92"],
+            ["A12.2023.07001", "SI204", "Raka Pratama", "SI / Dr. Aris", "Analisis Proses Bisnis", "3", "86"],
+            ["A12.2023.07002", "SI201", "Nadia Kusuma", "SI / Dr. Aris", "Sistem Basis Data", "4", "95"],
+            ["A12.2023.07003", "TI202", "Dimas Wijaya", "TI / Dr. Budi", "Algoritma & Struktur Data", "4", "88"]
           ]
         }
       ]
     },
     "2nf": {
-      title: "2NF — Second Normal Form (Partial Dependency Removed)",
-      bannerClass: "",
-      summary: "Atribut non-key yang hanya bergantung pada sebagian Composite Key dipisah ke tabel master masing-masing (mahasiswa & mata_kuliah).",
+      title: "2NF: Second Normal Form (Partial Dependency Dihapus)",
+      statusLabel: "Transitive Dep. Tersisa",
+      isValid: false,
+      edgeTag: "2NF SPLIT",
+      summary: "Atribut non-key yang hanya bergantung pada sebagian Composite Key dipisah ke tabel master masing-masing (mahasiswa dan mata_kuliah).",
       dependencies: [
-        "mahasiswa: nim -> nama, prodi, kaprodi, ipk",
-        "mata_kuliah: kode_mk -> nama_mk, sks, dosen_pengampu",
-        "krs_nilai: (id_krs / nim, kode_mk) -> tahun_ajar, nilai_angka, nilai_huruf"
+        "mahasiswa: nim menentukan nama, prodi, kaprodi, dan ipk.",
+        "mata_kuliah: kode_mk menentukan nama_mk, sks, dan dosen_pengampu.",
+        "krs_nilai: id_krs menentukan nim, kode_mk, tahun_ajar, dan nilai_angka."
       ],
       anomalies: [
-        "Sisa Transitive Dependency: nilai_huruf dapat diturunkan dari nilai_angka, atau prodi -> kaprodi pada tabel mahasiswa."
+        "Sisa Transitive Dependency: prodi menentukan kaprodi pada tabel mahasiswa, sehingga perubahan ketua prodi masih memicu duplikasi."
       ],
       tables: [
         {
@@ -853,18 +840,20 @@ ORDER BY total_sks DESC;`
       ]
     },
     "3nf": {
-      title: "3NF — Third Normal Form (Transitive Dependency Eliminated)",
-      bannerClass: "is-ok",
-      summary: "Seluruh atribut non-key bergantung penuh dan langsung hanya pada Primary Key masing-masing tabel — siap dipakai pada sistem informasi produksi.",
+      title: "3NF: Third Normal Form (Transitive Dependency Dihapus)",
+      statusLabel: "3NF Valid",
+      isValid: true,
+      edgeTag: "3NF VALID",
+      summary: "Seluruh atribut non-key bergantung penuh dan langsung hanya pada Primary Key masing-masing tabel, siap dipakai pada sistem informasi produksi.",
       dependencies: [
         "mahasiswa (nim PK): setiap kolom bergantung langsung pada nim.",
-        "mata_kuliah (kode_mk PK): sks, semester, dosen_pengampu, biaya_lab bergantung pada kode_mk.",
+        "mata_kuliah (kode_mk PK): sks, semester, dosen_pengampu, dan biaya_lab bergantung pada kode_mk.",
         "krs_nilai (id_krs PK, nim FK, kode_mk FK): menyimpan fakta transaksi akademik murni."
       ],
       anomalies: [
         "0 Insert Anomaly: MK baru atau mahasiswa baru dapat ditambah secara independen.",
         "0 Update Anomaly: Perubahan nama dosen atau IPK cukup 1 kali pada 1 baris.",
-        "0 Delete Anomaly: Menghapus transaksi KRS tidak menghilangkan master mahasiswa/MK."
+        "0 Delete Anomaly: Menghapus transaksi KRS tidak menghilangkan master mahasiswa atau MK."
       ],
       tables: [
         {
@@ -889,16 +878,19 @@ ORDER BY total_sks DESC;`
     }
   };
 
-  // 4. UI State & Rendering
+  // 4. UI State & Element References
   const state = {
     lastResult: null,
+    lastError: false,
     showChart: false,
+    activeView: "sql",
     activePreset: PRESETS[0].id,
-    activeNormStage: "0nf"
+    activeNormStage: "1nf"
   };
 
   const els = {
     schemaCards: document.getElementById("schema-cards"),
+    datasetTape: document.getElementById("dataset-tape"),
     presetChips: document.getElementById("preset-chips"),
     sqlTextarea: document.getElementById("sql-textarea"),
     btnRun: document.getElementById("btn-run-sql"),
@@ -906,15 +898,31 @@ ORDER BY total_sks DESC;`
     btnClear: document.getElementById("btn-clear-sql"),
     btnExport: document.getElementById("btn-export-csv"),
     btnToggleChart: document.getElementById("btn-toggle-chart"),
+    btnRestorePreset: document.getElementById("btn-restore-preset"),
+    btnTest3nfSql: document.getElementById("btn-test-3nf-sql"),
     errBanner: document.getElementById("sql-error-banner"),
+    emptyState: document.getElementById("result-empty-state"),
     statusText: document.getElementById("query-status-text"),
+    kpiHeroRows: document.getElementById("kpi-hero-rows"),
+    kpiHeroUnit: document.getElementById("kpi-hero-unit"),
+    kpiHeroTiming: document.getElementById("kpi-hero-timing"),
+    kpiEdgeTag: document.getElementById("kpi-edge-tag"),
+    kpiEdgeLabel: document.getElementById("kpi-edge-label"),
+    kpiTables: document.getElementById("kpi-tables"),
+    kpiRows: document.getElementById("kpi-rows"),
+    kpiFks: document.getElementById("kpi-fks"),
+    kpiNormStage: document.getElementById("kpi-norm-stage"),
     kpiExecTime: document.getElementById("kpi-exec-time"),
     kpiResultCount: document.getElementById("kpi-result-count"),
+    slabStatus: document.getElementById("slab-status"),
+    slabDot: document.getElementById("slab-dot"),
+    slabStatusText: document.getElementById("slab-status-text"),
     thead: document.getElementById("result-thead"),
     tbody: document.getElementById("result-tbody"),
     chartWrap: document.getElementById("result-chart-wrap"),
     chartTitle: document.getElementById("chart-title"),
     chartSubtitle: document.getElementById("chart-subtitle"),
+    chartCaption: document.getElementById("chart-caption"),
     svgChart: document.getElementById("result-svg-chart"),
     normContent: document.getElementById("norm-stage-content"),
     erdDiagram: document.getElementById("erd-diagram"),
@@ -929,6 +937,95 @@ ORDER BY total_sks DESC;`
       .replace(/"/g, "&quot;");
   }
 
+  function padIndex(n) {
+    return String(n).padStart(2, "0");
+  }
+
+  function updateEdgeStatus() {
+    if (state.activeView === "sql") {
+      if (state.lastError) {
+        els.kpiEdgeTag.classList.add("is-error");
+        els.kpiEdgeLabel.textContent = "SQL ERROR";
+      } else {
+        els.kpiEdgeTag.classList.remove("is-error");
+        els.kpiEdgeLabel.textContent = "QUERY OK";
+      }
+      return;
+    }
+    els.kpiEdgeTag.classList.remove("is-error");
+    if (state.activeView === "erd") {
+      els.kpiEdgeLabel.textContent = "3NF ERD";
+    } else {
+      const stage = NORM_STAGES[state.activeNormStage];
+      els.kpiEdgeLabel.textContent = stage ? stage.edgeTag : "3NF VALID";
+    }
+  }
+
+  function switchView(view) {
+    state.activeView = view;
+    const isNorm = view === "1nf" || view === "2nf" || view === "3nf";
+    const panelId = view === "sql" ? "panel-sql-editor" : view === "erd" ? "panel-erd" : "panel-normalization";
+
+    document.querySelectorAll(".sn-disc-btn").forEach((btn) => {
+      const match = btn.getAttribute("data-view") === view;
+      btn.classList.toggle("is-active", match);
+      btn.setAttribute("aria-selected", String(match));
+    });
+
+    document.querySelectorAll(".tab-panel").forEach((panel) => {
+      panel.classList.toggle("active", panel.id === panelId);
+    });
+
+    if (isNorm) {
+      renderNormStage(view);
+    } else {
+      updateEdgeStatus();
+    }
+  }
+
+  function previewTableInSQL(tableName) {
+    if (!DB[tableName]) return;
+    switchView("sql");
+    els.sqlTextarea.value = `SELECT * FROM ${tableName};`;
+    state.activePreset = null;
+    renderPresets();
+    runCurrentSQL();
+  }
+
+  function renderDatasetTape() {
+    const order = [
+      { key: "krs_nilai", cls: "sn-tape-seg--ink", deskLabel: "krs_nilai · 20", short: "krs" },
+      { key: "mahasiswa", cls: "sn-tape-seg--solar", deskLabel: "mahasiswa · 10", short: "mhs" },
+      { key: "mata_kuliah", cls: "sn-tape-seg--stone", deskLabel: "mk · 6", short: "mk" }
+    ];
+    const total = order.reduce((sum, item) => sum + DB[item.key].rows.length, 0);
+
+    els.datasetTape.innerHTML = order
+      .map((item) => {
+        const count = DB[item.key].rows.length;
+        const pct = ((count / total) * 100).toFixed(1);
+        return `<button
+          type="button"
+          class="sn-tape-seg ${item.cls}"
+          style="width: ${pct}%;"
+          data-tape-table="${item.key}"
+          title="${item.key} (${count} baris · ${pct}%)"
+          aria-label="Pratinjau tabel ${item.key}, ${count} baris (${pct} persen)"
+        >
+          <span class="sn-tape-full">${escapeHtml(item.deskLabel)}</span>
+          <span class="sn-tape-short">${escapeHtml(item.short)}</span>
+          <span class="sn-tape-pct">${Math.round(Number(pct))}%</span>
+        </button>`;
+      })
+      .join("");
+
+    els.datasetTape.querySelectorAll("[data-tape-table]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        previewTableInSQL(btn.getAttribute("data-tape-table"));
+      });
+    });
+  }
+
   function renderSchemaExplorer() {
     els.schemaCards.innerHTML = Object.values(DB)
       .map((tbl) => {
@@ -936,51 +1033,52 @@ ORDER BY total_sks DESC;`
           .map((c) => {
             const badge =
               c.key === "PK"
-                ? '<span class="key-badge key-pk">PK</span>'
+                ? '<span class="sn-key-badge sn-key-pk">PK</span>'
                 : c.key === "FK"
-                ? '<span class="key-badge key-fk">FK</span>'
+                ? '<span class="sn-key-badge sn-key-fk">FK</span>'
                 : "";
-            return `<li class="schema-col-item" data-insert="${tbl.label}.${c.name}" title="Sisipkan ${tbl.label}.${c.name}">
-              <span class="col-name-wrap">${badge}<span class="col-name">${escapeHtml(c.name)}</span></span>
-              <span class="col-type">${escapeHtml(c.type)}</span>
+            return `<li>
+              <button type="button" class="sn-col-btn" data-insert="${tbl.label}.${c.name}" title="Sisipkan ${tbl.label}.${c.name} ke editor SQL">
+                <span class="sn-col-left">${badge}<span class="sn-col-name">${escapeHtml(c.name)}</span></span>
+                <span class="sn-col-type">${escapeHtml(c.type)}</span>
+              </button>
             </li>`;
           })
           .join("");
-        return `<div class="schema-table-card">
-          <div class="schema-table-head" data-preview="${tbl.label}" title="Klik untuk SELECT * FROM ${tbl.label}">
-            <span class="schema-table-name">${escapeHtml(tbl.label)}</span>
-            <span class="schema-row-count">${tbl.rows.length} baris</span>
-          </div>
-          <ul class="schema-col-list">${colsHtml}</ul>
+
+        return `<div class="sn-schema-col">
+          <button type="button" class="sn-schema-head-btn" data-preview="${tbl.label}" title="Jalankan SELECT * FROM ${tbl.label}">
+            <span class="sn-schema-tbl-name">${escapeHtml(tbl.label)}</span>
+            <span class="sn-schema-count">${tbl.rows.length} baris</span>
+          </button>
+          <ul class="sn-schema-list">${colsHtml}</ul>
         </div>`;
       })
       .join("");
 
-    els.schemaCards.querySelectorAll("[data-preview]").forEach((el) => {
-      el.addEventListener("click", () => {
-        const tbl = el.getAttribute("data-preview");
-        els.sqlTextarea.value = `SELECT * FROM ${tbl};`;
-        state.activePreset = null;
-        renderPresets();
-        runCurrentSQL();
+    els.schemaCards.querySelectorAll("[data-preview]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        previewTableInSQL(btn.getAttribute("data-preview"));
       });
     });
 
-    els.schemaCards.querySelectorAll("[data-insert]").forEach((el) => {
-      el.addEventListener("click", () => {
-        const snippet = el.getAttribute("data-insert");
+    els.schemaCards.querySelectorAll("[data-insert]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const snippet = btn.getAttribute("data-insert");
         const ta = els.sqlTextarea;
-        const start = ta.selectionStart || ta.value.length;
-        const end = ta.selectionEnd || ta.value.length;
+        const start = ta.selectionStart ?? ta.value.length;
+        const end = ta.selectionEnd ?? ta.value.length;
         ta.value = ta.value.slice(0, start) + snippet + ta.value.slice(end);
         ta.focus();
+        ta.setSelectionRange(start + snippet.length, start + snippet.length);
       });
     });
   }
 
   function renderPresets() {
     els.presetChips.innerHTML = PRESETS.map(
-      (p) => `<button type="button" class="preset-chip ${state.activePreset === p.id ? "active" : ""}" data-preset="${p.id}">${escapeHtml(p.label)}</button>`
+      (p) =>
+        `<button type="button" class="sn-preset-chip ${state.activePreset === p.id ? "is-active" : ""}" data-preset="${p.id}">${escapeHtml(p.label)}</button>`
     ).join("");
 
     els.presetChips.querySelectorAll("[data-preset]").forEach((btn) => {
@@ -991,30 +1089,50 @@ ORDER BY total_sks DESC;`
         state.activePreset = id;
         els.sqlTextarea.value = preset.sql;
         renderPresets();
+        if (state.activeView !== "sql") {
+          switchView("sql");
+        }
         runCurrentSQL();
       });
     });
   }
 
   function renderResultTable(res) {
-    els.thead.innerHTML = `<tr>${res.columns.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr>`;
+    const numericFlags = res.columns.map(
+      (col) => res.rows.length > 0 && res.rows.some((r) => typeof r[col] === "number")
+    );
+
+    els.thead.innerHTML = `<tr>
+      <th class="is-idx" scope="col">NO</th>
+      ${res.columns
+        .map((c, idx) => `<th scope="col" class="${numericFlags[idx] ? "is-num" : ""}">${escapeHtml(c)}</th>`)
+        .join("")}
+    </tr>`;
+
     if (res.rows.length === 0) {
-      els.tbody.innerHTML = `<tr><td colspan="${Math.max(1, res.columns.length)}" class="cell-null">Tidak ada baris yang memenuhi kondisi query.</td></tr>`;
-    } else {
-      els.tbody.innerHTML = res.rows
-        .map((row) => {
-          const cells = res.columns
-            .map((col) => {
-              const v = row[col];
-              if (v === null || v === undefined) return `<td class="cell-null">NULL</td>`;
-              if (typeof v === "number") return `<td class="cell-num">${v}</td>`;
-              return `<td>${escapeHtml(v)}</td>`;
-            })
-            .join("");
-          return `<tr>${cells}</tr>`;
-        })
-        .join("");
+      els.tbody.innerHTML = "";
+      els.emptyState.classList.remove("hidden");
+      return;
     }
+
+    els.emptyState.classList.add("hidden");
+    els.tbody.innerHTML = res.rows
+      .map((row, rowIdx) => {
+        const cells = res.columns
+          .map((col, colIdx) => {
+            const v = row[col];
+            if (v === null || v === undefined) {
+              return `<td class="cell-null${numericFlags[colIdx] ? " cell-num" : ""}">NULL</td>`;
+            }
+            if (typeof v === "number") {
+              return `<td class="cell-num">${v}</td>`;
+            }
+            return `<td>${escapeHtml(v)}</td>`;
+          })
+          .join("");
+        return `<tr><td class="cell-idx">${padIndex(rowIdx + 1)}</td>${cells}</tr>`;
+      })
+      .join("");
   }
 
   function renderResultChart(res) {
@@ -1022,12 +1140,13 @@ ORDER BY total_sks DESC;`
       els.chartWrap.classList.add("hidden");
       return;
     }
+
     const labelCol = res.columns.find((c) => typeof res.rows[0][c] === "string") || res.columns[0];
     const numCol = res.columns.find((c) => typeof res.rows[0][c] === "number");
     if (!numCol) {
       els.chartWrap.classList.remove("hidden");
       els.chartTitle.textContent = "Visualisasi Tidak Tersedia";
-      els.chartSubtitle.textContent = "Query saat ini tidak memiliki kolom numerik untuk diplot.";
+      els.chartSubtitle.textContent = "Kueri saat ini tidak memiliki kolom numerik untuk diplot.";
       els.svgChart.innerHTML = "";
       return;
     }
@@ -1037,31 +1156,47 @@ ORDER BY total_sks DESC;`
       value: Number(r[numCol] ?? 0)
     }));
     const maxVal = Math.max(...items.map((x) => x.value), 1);
-    const barHeight = 26;
-    const gap = 10;
-    const padLeft = 170;
-    const padRight = 70;
-    const width = 680;
+    const barHeight = 28;
+    const gap = 12;
+    const padLeft = 180;
+    const padRight = 96;
+    const width = 720;
     const chartW = width - padLeft - padRight;
-    const height = items.length * (barHeight + gap) + 20;
+    const height = items.length * (barHeight + gap) + 32;
+
+    const gridLines = [0, 0.25, 0.5, 0.75, 1]
+      .map((ratio) => {
+        const gx = (padLeft + ratio * chartW).toFixed(1);
+        return `<line x1="${gx}" y1="8" x2="${gx}" y2="${height - 16}" stroke="#C6C8C2" stroke-width="1" />`;
+      })
+      .join("");
 
     const barsSvg = items
       .map((item, idx) => {
-        const y = 10 + idx * (barHeight + gap);
+        const y = 14 + idx * (barHeight + gap);
         const w = Math.max(4, (item.value / maxVal) * chartW);
-        const shortLabel = item.label.length > 22 ? item.label.slice(0, 21) + "…" : item.label;
+        const isPeak = item.value === maxVal;
+        const shortLabel = item.label.length > 22 ? item.label.slice(0, 21) + "..." : item.label;
+        const fill = isPeak ? "#F8D028" : "#0A0A0A";
+        const stroke = isPeak ? ' stroke="#0A0A0A" stroke-width="1"' : "";
+        const valText = isPeak ? `${item.value} (MAX)` : `${item.value}`;
         return `<g>
-          <text x="${padLeft - 10}" y="${y + 17}" text-anchor="end" font-size="12" fill="#12263A" font-family="Inter, sans-serif">${escapeHtml(shortLabel)}</text>
-          <rect x="${padLeft}" y="${y + 2}" width="${w.toFixed(1)}" height="${barHeight - 4}" rx="3" fill="#16587B" />
-          <text x="${padLeft + w + 8}" y="${y + 17}" font-size="12" font-weight="600" fill="#12263A" font-family="monospace">${item.value}</text>
+          <text x="${padLeft - 12}" y="${y + 18}" text-anchor="end" font-size="12" font-weight="${isPeak ? "600" : "400"}" fill="#0A0A0A" font-family="Jost, sans-serif">${escapeHtml(shortLabel)}</text>
+          <rect x="${padLeft}" y="${y + 2}" width="${w.toFixed(1)}" height="${barHeight - 4}" rx="0" fill="${fill}"${stroke} />
+          <text x="${padLeft + w + 10}" y="${y + 18}" font-size="12" font-weight="600" fill="#0A0A0A" font-family="Jost, sans-serif">${escapeHtml(valText)}</text>
         </g>`;
       })
       .join("");
 
     els.chartWrap.classList.remove("hidden");
-    els.chartTitle.textContent = `Distribusi ${numCol} berdasarkan ${labelCol}`;
-    els.chartSubtitle.textContent = `Menampilkan ${items.length} baris teratas`;
-    els.svgChart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width: ${width}px; height: auto;" role="img" aria-label="Grafik hasil query">${barsSvg}</svg>`;
+    els.chartTitle.textContent = `Distribusi ${numCol} per ${labelCol}`;
+    els.chartSubtitle.textContent = `${items.length} baris teratas · Sorotan kuning = nilai puncak`;
+    els.chartCaption.textContent = `Grafik batang horizontal distribusi ${numCol} berdasarkan ${labelCol} untuk ${items.length} baris teratas.`;
+    els.svgChart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" width="100%" style="max-width: ${width}px; min-width: 480px; height: auto;" role="img" aria-label="Grafik distribusi ${escapeHtml(numCol)} berdasarkan ${escapeHtml(labelCol)}">
+      <title>Distribusi ${escapeHtml(numCol)} berdasarkan ${escapeHtml(labelCol)}</title>
+      ${gridLines}
+      ${barsSvg}
+    </svg>`;
   }
 
   function runCurrentSQL() {
@@ -1070,15 +1205,36 @@ ORDER BY total_sks DESC;`
     try {
       const res = executeSQL(sql);
       state.lastResult = res;
+      state.lastError = false;
+
+      els.kpiHeroRows.textContent = String(res.rows.length);
+      els.kpiHeroUnit.textContent = res.rows.length === 1 ? "BARIS" : "BARIS";
+      els.kpiHeroTiming.textContent = `${res.elapsedMs} ms · ${res.columns.length} kolom aktif`;
       els.kpiExecTime.textContent = `${res.elapsedMs} ms`;
-      els.kpiResultCount.textContent = `${res.rows.length} baris · ${res.columns.length} kolom`;
+      els.kpiResultCount.textContent = `${res.rows.length} baris / ${res.columns.length} kolom`;
+      els.slabStatus.classList.remove("is-error");
+      els.slabDot.classList.remove("is-error");
+      els.slabStatusText.textContent = "NOMINAL";
       els.statusText.textContent = `Berhasil mengembalikan ${res.rows.length} baris dalam ${res.elapsedMs} ms.`;
+
       renderResultTable(res);
       renderResultChart(res);
+      updateEdgeStatus();
     } catch (err) {
-      els.errBanner.textContent = `SQL Error: ${err.message}`;
+      state.lastError = true;
+      els.errBanner.innerHTML = `
+        <svg class="sn-error-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="13" height="13" stroke="currentColor" stroke-width="1.25" />
+          <path d="M8 4.5v4.5M8 11v.8" stroke="currentColor" stroke-width="1.25" stroke-linecap="square" />
+        </svg>
+        <span><strong>SQL Error:</strong> ${escapeHtml(err.message)}</span>
+      `;
       els.errBanner.classList.remove("hidden");
-      els.statusText.textContent = "Eksekusi gagal. Periksa sintaks SQL Anda.";
+      els.slabStatus.classList.add("is-error");
+      els.slabDot.classList.add("is-error");
+      els.slabStatusText.textContent = "SYNTAX ERROR";
+      els.statusText.textContent = "Eksekusi gagal. Periksa kembali klausa dan sintaks SQL Anda.";
+      updateEdgeStatus();
     }
   }
 
@@ -1113,182 +1269,298 @@ ORDER BY total_sks DESC;`
     els.sqlTextarea.value = s;
   }
 
-  // 5. Render Normalization Walkthrough
+  // 5. Render Normalization Walkthrough (0NF -> 1NF -> 2NF -> 3NF)
   function renderNormStage(stageKey) {
     state.activeNormStage = stageKey;
-    document.querySelectorAll(".step-pill").forEach((b) => {
-      b.classList.toggle("active", b.getAttribute("data-stage") === stageKey);
+    document.querySelectorAll(".sn-stage-btn").forEach((btn) => {
+      const match = btn.getAttribute("data-stage") === stageKey;
+      btn.classList.toggle("is-active", match);
+      btn.setAttribute("aria-selected", String(match));
     });
+
+    if (stageKey === "1nf" || stageKey === "2nf" || stageKey === "3nf") {
+      if (state.activeView !== "sql" && state.activeView !== "erd") {
+        state.activeView = stageKey;
+        document.querySelectorAll(".sn-disc-btn").forEach((btn) => {
+          const match = btn.getAttribute("data-view") === stageKey;
+          btn.classList.toggle("is-active", match);
+          btn.setAttribute("aria-selected", String(match));
+        });
+      }
+    }
+
     const st = NORM_STAGES[stageKey];
+    const pillClass = st.isValid ? "sn-status-pill--valid" : "sn-status-pill--warn";
+
     const tablesHtml = st.tables
       .map((t) => {
-        const head = `<tr>${t.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("")}</tr>`;
+        const head = `<tr>${t.headers.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join("")}</tr>`;
         const body = t.rows
           .map((row) => `<tr>${row.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`)
           .join("");
-        return `<div class="norm-table-card">
-          <div class="norm-table-title">
-            <span>${escapeHtml(t.name)}</span>
-            <span class="badge-soft">${escapeHtml(t.badge)}</span>
+        return `<div class="sn-norm-table-block">
+          <div class="sn-norm-table-bar">
+            <span class="sn-norm-table-name">${escapeHtml(t.name)}</span>
+            <span class="sn-norm-table-tag">${escapeHtml(t.badge)}</span>
           </div>
-          <div class="table-scroll" style="border:0;border-radius:0;">
-            <table class="data-table"><thead>${head}</thead><tbody>${body}</tbody></table>
+          <div class="table-scroll">
+            <table class="sn-ledger"><thead>${head}</thead><tbody>${body}</tbody></table>
           </div>
         </div>`;
       })
       .join("");
 
     els.normContent.innerHTML = `
-      <div class="norm-banner ${st.bannerClass}">
-        <h3>${escapeHtml(st.title)}</h3>
+      <div class="sn-norm-summary">
+        <div class="sn-norm-summary-top">
+          <h3>${escapeHtml(st.title)}</h3>
+          <span class="sn-status-pill ${pillClass}">
+            <span class="sn-status-dot" aria-hidden="true"></span>
+            <span>${escapeHtml(st.statusLabel)}</span>
+          </span>
+        </div>
         <p>${escapeHtml(st.summary)}</p>
       </div>
-      <div class="norm-meta-grid">
-        <div class="norm-meta-box">
+      <div class="sn-norm-meta">
+        <div class="sn-norm-meta-col">
           <h4>Ketergantungan Fungsional (FD)</h4>
           <ul>${st.dependencies.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul>
         </div>
-        <div class="norm-meta-box">
+        <div class="sn-norm-meta-col">
           <h4>Status Anomali &amp; Integritas</h4>
           <ul>${st.anomalies.map((a) => `<li>${escapeHtml(a)}</li>`).join("")}</ul>
         </div>
       </div>
-      <div class="norm-tables-grid">${tablesHtml}</div>
+      <div class="sn-norm-tables">${tablesHtml}</div>
     `;
+
+    updateEdgeStatus();
   }
 
-  // 6. Render ERD & Data Dictionary
+  // 6. Render Architectural SOLAR NOIR Crow's-Foot ERD & Data Dictionary
   function renderERD() {
     els.erdDiagram.innerHTML = `
-      <svg viewBox="0 0 880 260" width="100%" style="max-width: 880px; height: auto;" role="img" aria-label="Entity Relationship Diagram 3NF">
-        <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1 L 10 5 L 0 9 z" fill="#D99B06" />
-          </marker>
-        </defs>
-        <!-- Lines -->
-        <line x1="250" y1="125" x2="330" y2="125" stroke="#D99B06" stroke-width="2" marker-end="url(#arrow)" />
-        <text x="275" y="114" font-size="12" font-weight="700" fill="#171717" font-family="monospace">1 : N</text>
-        <line x1="630" y1="125" x2="550" y2="125" stroke="#D99B06" stroke-width="2" marker-end="url(#arrow)" />
-        <text x="572" y="114" font-size="12" font-weight="700" fill="#171717" font-family="monospace">N : 1</text>
+      <svg viewBox="0 0 860 272" role="img" aria-label="Diagram Entitas Relasi 3NF antara mahasiswa, krs_nilai, dan mata_kuliah">
+        <title>Entity Relationship Diagram 3NF: mahasiswa, krs_nilai, mata_kuliah</title>
+        <desc>Relasi satu-ke-banyak dari mahasiswa ke krs_nilai melalui nim, dan dari mata_kuliah ke krs_nilai melalui kode_mk.</desc>
 
-        <!-- Entity 1: mahasiswa -->
-        <rect x="20" y="25" width="230" height="205" rx="10" fill="#FFFFFF" stroke="#171717" stroke-width="1.5" />
-        <rect x="20" y="25" width="230" height="34" rx="10" fill="#171717" />
-        <text x="34" y="47" font-size="13" font-weight="700" fill="#F2B91D" font-family="monospace">mahasiswa</text>
-        <text x="34" y="80" font-size="12" font-weight="700" fill="#A67600" font-family="monospace">PK  nim</text>
-        <text x="34" y="104" font-size="12" fill="#171717" font-family="monospace">    nama</text>
-        <text x="34" y="128" font-size="12" fill="#171717" font-family="monospace">    prodi</text>
-        <text x="34" y="152" font-size="12" fill="#171717" font-family="monospace">    angkatan</text>
-        <text x="34" y="176" font-size="12" fill="#171717" font-family="monospace">    kota_asal</text>
-        <text x="34" y="200" font-size="12" fill="#171717" font-family="monospace">    ipk</text>
+        <!-- Crow's-Foot Connector Left: mahasiswa (1) -> krs_nilai (N) -->
+        <line x1="252" y1="128" x2="320" y2="128" stroke="#0A0A0A" stroke-width="1.25" />
+        <line x1="262" y1="118" x2="262" y2="138" stroke="#0A0A0A" stroke-width="1.25" />
+        <line x1="268" y1="118" x2="268" y2="138" stroke="#0A0A0A" stroke-width="1.25" />
+        <line x1="306" y1="128" x2="320" y2="118" stroke="#0A0A0A" stroke-width="1.25" />
+        <line x1="306" y1="128" x2="320" y2="138" stroke="#0A0A0A" stroke-width="1.25" />
+        <rect x="268" y="90" width="40" height="22" rx="0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1" />
+        <text x="288" y="105" text-anchor="middle" font-size="11" font-weight="600" fill="#0A0A0A" font-family="Jost, sans-serif">1 : N</text>
 
-        <!-- Entity 2: krs_nilai -->
-        <rect x="330" y="25" width="220" height="205" rx="10" fill="#FFFFFF" stroke="#D99B06" stroke-width="2" />
-        <rect x="330" y="25" width="220" height="34" rx="10" fill="#F2B91D" />
-        <text x="344" y="47" font-size="13" font-weight="700" fill="#171717" font-family="monospace">krs_nilai</text>
-        <text x="344" y="80" font-size="12" font-weight="700" fill="#171717" font-family="monospace">PK  id_krs</text>
-        <text x="344" y="104" font-size="12" font-weight="700" fill="#A67600" font-family="monospace">FK  nim</text>
-        <text x="344" y="128" font-size="12" font-weight="700" fill="#A67600" font-family="monospace">FK  kode_mk</text>
-        <text x="344" y="152" font-size="12" fill="#171717" font-family="monospace">    tahun_ajar</text>
-        <text x="344" y="176" font-size="12" fill="#171717" font-family="monospace">    nilai_angka</text>
-        <text x="344" y="200" font-size="12" fill="#171717" font-family="monospace">    nilai_huruf</text>
+        <!-- Crow's-Foot Connector Right: mata_kuliah (1) -> krs_nilai (N) -->
+        <line x1="540" y1="128" x2="608" y2="128" stroke="#0A0A0A" stroke-width="1.25" />
+        <line x1="598" y1="118" x2="598" y2="138" stroke="#0A0A0A" stroke-width="1.25" />
+        <line x1="592" y1="118" x2="592" y2="138" stroke="#0A0A0A" stroke-width="1.25" />
+        <line x1="554" y1="128" x2="540" y2="118" stroke="#0A0A0A" stroke-width="1.25" />
+        <line x1="554" y1="128" x2="540" y2="138" stroke="#0A0A0A" stroke-width="1.25" />
+        <rect x="552" y="90" width="40" height="22" rx="0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1" />
+        <text x="572" y="105" text-anchor="middle" font-size="11" font-weight="600" fill="#0A0A0A" font-family="Jost, sans-serif">N : 1</text>
 
-        <!-- Entity 3: mata_kuliah -->
-        <rect x="630" y="25" width="230" height="205" rx="10" fill="#FFFFFF" stroke="#171717" stroke-width="1.5" />
-        <rect x="630" y="25" width="230" height="34" rx="10" fill="#171717" />
-        <text x="644" y="47" font-size="13" font-weight="700" fill="#F2B91D" font-family="monospace">mata_kuliah</text>
-        <text x="644" y="80" font-size="12" font-weight="700" fill="#A67600" font-family="monospace">PK  kode_mk</text>
-        <text x="644" y="104" font-size="12" fill="#171717" font-family="monospace">    nama_mk</text>
-        <text x="644" y="128" font-size="12" fill="#171717" font-family="monospace">    sks</text>
-        <text x="644" y="152" font-size="12" fill="#171717" font-family="monospace">    semester</text>
-        <text x="644" y="176" font-size="12" fill="#171717" font-family="monospace">    dosen_pengampu</text>
-        <text x="644" y="200" font-size="12" fill="#171717" font-family="monospace">    biaya_lab</text>
+        <!-- Entity 1: mahasiswa (Master) -->
+        <rect x="20" y="20" width="232" height="232" rx="0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1" />
+        <rect x="20" y="20" width="232" height="38" rx="0" fill="#0A0A0A" />
+        <circle cx="38" cy="39" r="4.5" fill="#F8D028" />
+        <text x="52" y="43" font-size="13" font-weight="600" fill="#FFFFFF" font-family="JetBrains Mono, monospace">mahasiswa</text>
+        <line x1="20" y1="88" x2="252" y2="88" stroke="#C6C8C2" stroke-width="1" />
+        <rect x="32" y="66" width="26" height="16" rx="0" fill="#F8D028" />
+        <text x="45" y="78" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0A0A0A" font-family="Jost, sans-serif">PK</text>
+        <text x="68" y="78" font-size="12" font-weight="600" fill="#0A0A0A" font-family="JetBrains Mono, monospace">nim</text>
+        <text x="34" y="112" font-size="12" fill="#0A0A0A" font-family="JetBrains Mono, monospace">nama</text>
+        <text x="34" y="138" font-size="12" fill="#0A0A0A" font-family="JetBrains Mono, monospace">prodi</text>
+        <text x="34" y="164" font-size="12" fill="#0A0A0A" font-family="JetBrains Mono, monospace">angkatan</text>
+        <text x="34" y="190" font-size="12" fill="#0A0A0A" font-family="JetBrains Mono, monospace">kota_asal</text>
+        <text x="34" y="216" font-size="12" fill="#0A0A0A" font-family="JetBrains Mono, monospace">ipk</text>
+        <text x="238" y="78" text-anchor="end" font-size="10.5" fill="#636560" font-family="JetBrains Mono, monospace">VARCHAR(12)</text>
+        <text x="238" y="216" text-anchor="end" font-size="10.5" fill="#636560" font-family="JetBrains Mono, monospace">DECIMAL(3,2)</text>
+
+        <!-- Entity 2: krs_nilai (Junction / Fact Table — Sunburst Focal Header) -->
+        <rect x="320" y="20" width="220" height="232" rx="0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1.5" />
+        <rect x="320" y="20" width="220" height="38" rx="0" fill="#F8D028" stroke="#0A0A0A" stroke-width="1" />
+        <circle cx="338" cy="39" r="4.5" fill="#0A0A0A" />
+        <text x="352" y="43" font-size="13" font-weight="600" fill="#0A0A0A" font-family="JetBrains Mono, monospace">krs_nilai</text>
+        <line x1="320" y1="140" x2="540" y2="140" stroke="#C6C8C2" stroke-width="1" />
+        <rect x="332" y="66" width="26" height="16" rx="0" fill="#F8D028" stroke="#0A0A0A" stroke-width="1" />
+        <text x="345" y="78" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0A0A0A" font-family="Jost, sans-serif">PK</text>
+        <text x="368" y="78" font-size="12" font-weight="600" fill="#0A0A0A" font-family="JetBrains Mono, monospace">id_krs</text>
+        <rect x="332" y="92" width="26" height="16" rx="0" fill="#0A0A0A" />
+        <text x="345" y="104" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FFFFFF" font-family="Jost, sans-serif">FK</text>
+        <text x="368" y="104" font-size="12" font-weight="500" fill="#0A0A0A" font-family="JetBrains Mono, monospace">nim</text>
+        <rect x="332" y="118" width="26" height="16" rx="0" fill="#0A0A0A" />
+        <text x="345" y="130" text-anchor="middle" font-size="9.5" font-weight="600" fill="#FFFFFF" font-family="Jost, sans-serif">FK</text>
+        <text x="368" y="130" font-size="12" font-weight="500" fill="#0A0A0A" font-family="JetBrains Mono, monospace">kode_mk</text>
+        <text x="334" y="164" font-size="12" fill="#0A0A0A" font-family="JetBrains Mono, monospace">tahun_ajar</text>
+        <text x="334" y="190" font-size="12" fill="#0A0A0A" font-family="JetBrains Mono, monospace">nilai_angka</text>
+        <text x="334" y="216" font-size="12" fill="#0A0A0A" font-family="JetBrains Mono, monospace">nilai_huruf</text>
+
+        <!-- Entity 3: mata_kuliah (Master) -->
+        <rect x="608" y="20" width="232" height="232" rx="0" fill="#FFFFFF" stroke="#0A0A0A" stroke-width="1" />
+        <rect x="608" y="20" width="232" height="38" rx="0" fill="#0A0A0A" />
+        <circle cx="626" cy="39" r="4.5" fill="#F8D028" />
+        <text x="640" y="43" font-size="13" font-weight="600" fill="#FFFFFF" font-family="JetBrains Mono, monospace">mata_kuliah</text>
+        <line x1="608" y1="88" x2="840" y2="88" stroke="#C6C8C2" stroke-width="1" />
+        <rect x="620" y="66" width="26" height="16" rx="0" fill="#F8D028" />
+        <text x="633" y="78" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0A0A0A" font-family="Jost, sans-serif">PK</text>
+        <text x="656" y="78" font-size="12" font-weight="600" fill="#0A0A0A" font-family="JetBrains Mono, monospace">kode_mk</text>
+        <text x="622" y="112" font-size="12" fill="#0A0A0A" font-family="JetBrains Mono, monospace">nama_mk</text>
+        <text x="622" y="138" font-size="12" fill="#0A0A0A" font-family="JetBrains Mono, monospace">sks</text>
+        <text x="622" y="164" font-size="12" fill="#0A0A0A" font-family="JetBrains Mono, monospace">semester</text>
+        <text x="622" y="190" font-size="12" fill="#0A0A0A" font-family="JetBrains Mono, monospace">dosen_pengampu</text>
+        <text x="622" y="216" font-size="12" fill="#0A0A0A" font-family="JetBrains Mono, monospace">biaya_lab</text>
+        <text x="826" y="78" text-anchor="end" font-size="10.5" fill="#636560" font-family="JetBrains Mono, monospace">VARCHAR(10)</text>
+        <text x="826" y="216" text-anchor="end" font-size="10.5" fill="#636560" font-family="JetBrains Mono, monospace">INT</text>
       </svg>
     `;
 
     els.dictGrid.innerHTML = Object.values(DB)
-      .map((tbl) => {
+      .map((tbl, idx) => {
         const rows = tbl.columns
-          .map(
-            (c) => `<tr>
+          .map((c) => {
+            const keyCell =
+              c.key === "PK"
+                ? '<span class="sn-key-badge sn-key-pk">PK</span>'
+                : c.key === "FK"
+                ? '<span class="sn-key-badge sn-key-fk">FK</span>'
+                : "-";
+            return `<tr>
               <td><code>${escapeHtml(c.name)}</code></td>
-              <td>${escapeHtml(c.type)}</td>
-              <td>${escapeHtml(c.key || "-")}</td>
+              <td><code>${escapeHtml(c.type)}</code></td>
+              <td>${keyCell}</td>
               <td>${escapeHtml(c.desc)}</td>
-            </tr>`
-          )
+            </tr>`;
+          })
           .join("");
-        return `<div class="dict-card">
-          <h3>${escapeHtml(tbl.label)} (${tbl.rows.length} baris)</h3>
+
+        return `<article class="sn-dict-block">
+          <div class="sn-dict-head">
+            <div class="sn-dict-title-wrap">
+              <span class="sn-dict-num">${padIndex(idx + 1)}</span>
+              <h3>${escapeHtml(tbl.label)}</h3>
+            </div>
+            <div class="sn-action-row">
+              <span class="sn-dict-meta">${tbl.rows.length} record · PK: ${escapeHtml(tbl.pk)}</span>
+              <button type="button" class="sn-btn" data-dict-preview="${tbl.label}">Pratinjau SQL</button>
+            </div>
+          </div>
           <div class="table-scroll">
-            <table class="data-table">
-              <thead><tr><th>Kolom</th><th>Tipe</th><th>Key</th><th>Deskripsi</th></tr></thead>
+            <table class="sn-ledger">
+              <thead>
+                <tr>
+                  <th scope="col">Kolom</th>
+                  <th scope="col">Tipe Data</th>
+                  <th scope="col">Kunci</th>
+                  <th scope="col">Deskripsi</th>
+                </tr>
+              </thead>
               <tbody>${rows}</tbody>
             </table>
           </div>
-        </div>`;
+        </article>`;
       })
       .join("");
+
+    els.dictGrid.querySelectorAll("[data-dict-preview]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        previewTableInSQL(btn.getAttribute("data-dict-preview"));
+      });
+    });
   }
 
   // 7. Tabs & Event Wiring
-  function initTabs() {
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
+  function initEvents() {
+    document.querySelectorAll(".sn-disc-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const target = btn.getAttribute("data-tab");
-        document.querySelectorAll(".tab-btn").forEach((b) => {
-          const isMatch = b === btn;
-          b.classList.toggle("active", isMatch);
-          b.setAttribute("aria-selected", String(isMatch));
-        });
-        document.querySelectorAll(".tab-panel").forEach((p) => {
-          p.classList.toggle("active", p.id === `panel-${target}`);
-        });
+        switchView(btn.getAttribute("data-view"));
       });
     });
 
-    document.querySelectorAll(".step-pill").forEach((btn) => {
+    document.querySelectorAll(".sn-stage-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         renderNormStage(btn.getAttribute("data-stage"));
       });
     });
-  }
 
-  function init() {
-    const totalRows = Object.values(DB).reduce((acc, t) => acc + t.rows.length, 0);
-    document.getElementById("kpi-tables").textContent = `${Object.keys(DB).length} Tabel`;
-    document.getElementById("kpi-rows").textContent = `${totalRows} Baris`;
+    els.btnRun.addEventListener("click", () => {
+      if (state.activeView !== "sql") {
+        switchView("sql");
+      }
+      runCurrentSQL();
+    });
 
-    renderSchemaExplorer();
-    renderPresets();
-    renderNormStage("0nf");
-    renderERD();
-    initTabs();
-
-    els.sqlTextarea.value = PRESETS[0].sql;
-    runCurrentSQL();
-
-    els.btnRun.addEventListener("click", runCurrentSQL);
     els.btnFormat.addEventListener("click", formatSQL);
+
     els.btnClear.addEventListener("click", () => {
+      state.activePreset = PRESETS[0].id;
+      els.sqlTextarea.value = PRESETS[0].sql;
+      renderPresets();
+      if (state.activeView !== "sql") {
+        switchView("sql");
+      }
+      runCurrentSQL();
+    });
+
+    els.btnRestorePreset.addEventListener("click", () => {
       state.activePreset = PRESETS[0].id;
       els.sqlTextarea.value = PRESETS[0].sql;
       renderPresets();
       runCurrentSQL();
     });
+
+    els.btnTest3nfSql.addEventListener("click", () => {
+      state.activePreset = PRESETS[0].id;
+      els.sqlTextarea.value = PRESETS[0].sql;
+      renderPresets();
+      switchView("sql");
+      runCurrentSQL();
+    });
+
     els.btnExport.addEventListener("click", exportCSV);
+
     els.btnToggleChart.addEventListener("click", () => {
       state.showChart = !state.showChart;
-      els.btnToggleChart.textContent = state.showChart ? "Sembunyikan Grafik" : "Grafik Agregasi";
+      els.btnToggleChart.classList.toggle("is-active", state.showChart);
+      els.btnToggleChart.setAttribute("aria-pressed", String(state.showChart));
+      const labelSpan = els.btnToggleChart.querySelector("span");
+      if (labelSpan) {
+        labelSpan.textContent = state.showChart ? "Sembunyikan Grafik" : "Grafik Agregasi";
+      }
       renderResultChart(state.lastResult);
     });
+
     els.sqlTextarea.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();
+        if (state.activeView !== "sql") {
+          switchView("sql");
+        }
         runCurrentSQL();
       }
     });
+  }
+
+  function init() {
+    const totalTables = Object.keys(DB).length;
+    const totalRows = Object.values(DB).reduce((acc, t) => acc + t.rows.length, 0);
+    const totalFks = Object.values(DB).reduce((acc, t) => acc + Object.keys(t.fks).length, 0);
+
+    els.kpiTables.textContent = `${totalTables} Tabel`;
+    els.kpiRows.textContent = `${totalRows} record terstruktur`;
+    els.kpiFks.textContent = `${totalFks} FK`;
+
+    renderDatasetTape();
+    renderSchemaExplorer();
+    renderPresets();
+    renderNormStage("1nf");
+    renderERD();
+    initEvents();
+
+    els.sqlTextarea.value = PRESETS[0].sql;
+    runCurrentSQL();
   }
 
   init();
