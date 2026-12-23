@@ -1,5 +1,8 @@
 # SQL Query Sandbox & 1NF-3NF Relational Normalization Workbench
 
+![sql-query-sandbox-si preview](assets/preview.png)
+
+
 Interactive Information Systems workbench combining a deterministic client-side SQL query evaluator, a step-by-step relational database normalization walkthrough (`0NF -> 1NF -> 2NF -> 3NF`), and an architectural 3NF Entity-Relationship Diagram.
 
 **Live Demo:** [https://e6nola.github.io/sql-query-sandbox-si/](https://e6nola.github.io/sql-query-sandbox-si/)
